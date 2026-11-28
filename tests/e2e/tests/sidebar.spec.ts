@@ -21,6 +21,24 @@ test.describe.parallel('Sidebar layout', () => {
         ).toBeVisible();
     });
 
+    // An app with no main or bottom links (a template's) must not keep their padded,
+    // empty groups: they push the next block down for nothing.
+    test('renders no empty menu groups', async ({
+        page,
+        credentials,
+        loginAs,
+    }) => {
+        await loginAs(credentials.user);
+        await page.goto('/dashboard');
+        await expectAuthenticated(page);
+
+        await expect(
+            page.locator(
+                '[data-sidebar="content"] [data-slot="sidebar-menu"]:empty',
+            ),
+        ).toHaveCount(0);
+    });
+
     test('theme selector submenu opens', async ({
         page,
         credentials,
