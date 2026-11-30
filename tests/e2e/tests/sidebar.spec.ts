@@ -50,6 +50,13 @@ test.describe.parallel('Sidebar layout', () => {
         await loginAs(credentials.user);
         await page.goto('/dashboard');
         await expectAuthenticated(page);
+        // A template may send the dashboard to a page of its own (the chat template: to the
+        // chat, whose sidebar resizes): that page is the template's to test. Tenancy's path
+        // mode keeps it a dashboard, under the workspace (`/w/<slug>/dashboard`).
+        test.skip(
+            !new URL(page.url()).pathname.endsWith('/dashboard'),
+            'the dashboard is replaced by a template page',
+        );
 
         await expect(page.getByTestId('sidebar-resize')).toHaveCount(0);
     });
