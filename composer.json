@@ -26,7 +26,7 @@
   "homepage": "https://saucebase-dev.github.io/docs/modules/auth/",
   "type": "saucebase-module",
   "license": "MIT",
-  "version": "v3.10.2",
+  "version": "v3.10.3",
   "authors": [
     {
       "name": "Saucebase",
