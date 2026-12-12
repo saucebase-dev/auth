@@ -263,7 +263,7 @@ npx playwright test --project="@auth*"                 # E2E
 - A guest's social sign-in never links to an existing **unverified** account with the same email (`SocialiteException::unverifiedAccount()`): anyone can register with someone else's address, and linking would hand that account, and whoever knows its password, to the provider's owner. They sign in as before and connect the provider from Settings (sc-1130)
 - Socialite redirect/callback routes are outside both guest and auth middleware groups
 - `RegisterRequest::passedValidation()` hashes the password before the controller sees it
-- Filament UserResource enforces single role (maxItems: 1) despite multi-select UI
+- Filament UserResource's Role field takes several roles, at least one (`->multiple()->minItems(1)`)
 - Magic link authenticate route is outside both guest and auth middleware groups (link is clicked from email client)
 - `modal_enabled` is presentation only. Turning it off does not change what the routes do, only how they are reached — the canonical URLs work either way, which is why there is no separate modal route.
 - `registration_enabled` closes both signup paths: `EnsureRegistrationEnabled` 404s the register routes, and `SocialiteService::handleCallback()` throws `registrationDisabled()` rather than creating a new user (existing users still sign in). Login is deliberately not toggleable — disabling it would lock out admins.

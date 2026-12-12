@@ -48,7 +48,7 @@ npm install && npm run build
 
 Then register in the app and make yourself an admin with `php artisan auth:make-admin you@example.com`. The user must exist already, and the command replaces their roles with `admin`.
 
-Other staff need the `access admin panel` and `manage users` permissions to open the Users page, and `impersonate users` to impersonate. The install creates them and gives them to nobody; the `admin` role passes every check.
+Other staff need the `access admin panel` and `manage users` permissions to open the Users page, and `impersonate users` to impersonate. The install creates them and gives them to nobody; the `admin` role passes every check. See [Authorization](https://docs.saucebase.dev/core/authorization/).
 
 ### Manual install
 
