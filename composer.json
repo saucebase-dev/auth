@@ -23,7 +23,7 @@
     "email-verification",
     "impersonation"
   ],
-  "homepage": "https://saucebase-dev.github.io/docs/modules/auth/",
+  "homepage": "https://docs.saucebase.dev/modules/auth/",
   "type": "saucebase-module",
   "license": "MIT",
   "version": "v3.10.3",

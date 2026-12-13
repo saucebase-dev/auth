@@ -9,6 +9,9 @@
 
 </div>
 
+> [!TIP]
+> **Full documentation:** [docs.saucebase.dev/modules/auth](https://docs.saucebase.dev/modules/auth/)
+
 Laravel authentication for Saucebase: login, registration, social login, magic links, passkeys, password reset and user admin, on Vue or React.
 
 A module for [Saucebase](https://github.com/saucebase-dev/saucebase), the AI-ready Laravel SaaS kit. Modules are Composer packages you add to a Saucebase app; once installed, the code is yours to change.
@@ -43,7 +46,9 @@ php artisan saucebase:module-install auth
 npm install && npm run build
 ```
 
-Then make yourself an admin with `php artisan auth:make-admin`.
+Then register in the app and make yourself an admin with `php artisan auth:make-admin you@example.com`. The user must exist already, and the command replaces their roles with `admin`.
+
+Other staff need the `access admin panel` and `manage users` permissions to open the Users page, and `impersonate users` to impersonate. The install creates them and gives them to nobody; the `admin` role passes every check. See [Authorization](https://docs.saucebase.dev/core/authorization/).
 
 ### Manual install
 
@@ -102,7 +107,7 @@ Emails (reset, verification, magic links, alerts) need a working mail setup.
 php artisan modules:seed --module=auth --state=showcase
 ```
 
-Adds a user (`chef@saucebase.dev`) and a support staff account (`support@saucebase.dev`) that only sees user admin. Both use the `DEMO_PASSWORD` from `.env`.
+Adds an admin (`chef@saucebase.dev`) and a support staff account (`support@saucebase.dev`) that only sees user admin and impersonation. Both use the `DEMO_PASSWORD` from `.env`.
 
 ## License
 
