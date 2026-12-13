@@ -11,6 +11,6 @@ permissions:
 
 jobs:
     test:
-        uses: saucebase-dev/core/.github/workflows/test-module.yml@main
+        uses: saucebase-dev/core/.github/workflows/test-module.yml@renanroble-ci-e2e-shards
         with:
             module: auth
