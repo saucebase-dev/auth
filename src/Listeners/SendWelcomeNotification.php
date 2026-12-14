@@ -16,6 +16,8 @@ class SendWelcomeNotification
         /** @var User $user */
         $user = $event->user;
 
-        $user->notify(new WelcomeNotification);
+        // Sign-ups run in a transaction (SocialiteService): queued sooner, a worker could
+        // run before the user row commits, or mail an account that was rolled back.
+        $user->notify((new WelcomeNotification)->afterCommit());
     }
 }
