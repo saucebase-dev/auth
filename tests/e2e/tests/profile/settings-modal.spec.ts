@@ -1,4 +1,5 @@
 import { expect, test } from '@e2e/fixtures';
+import { LoginPage } from '../../pages/LoginPage';
 test.describe('Settings Modal', () => {
     test('opens over the current page from the fragment', async ({
         page,
@@ -224,6 +225,37 @@ test.describe('Settings Modal', () => {
         await expect(page.getByTestId('settings-modal')).toBeVisible();
         await expect(page).toHaveURL(/#settings\/profile$/);
         await expect(page.locator('input[name="name"]')).toHaveValue(newName);
+    });
+
+    // Signed in through the form, the modal sends its base URL, so the save redirects
+    // to `#settings/profile` (a 409 Inertia follows with a GET that replays the form's
+    // callbacks). That GET must not be stopped by the email check, or the flashed toast
+    // never shows. `loginAs` sends no base URL, so it would not reach this path.
+    test('saving the name shows its toast and asks for no password', async ({
+        page,
+        credentials,
+    }) => {
+        const loginPage = new LoginPage(page);
+        await loginPage.goto();
+        await loginPage.login(
+            credentials.user.email,
+            credentials.user.password,
+        );
+        await page.waitForURL((url) => !url.pathname.includes('/auth/login'));
+        await page.goto('/dashboard#settings/profile');
+        await expect(page.getByTestId('settings-profile-panel')).toBeVisible();
+
+        await page
+            .locator('input[name="name"]')
+            .fill(`Toast Tester ${Date.now()}`);
+        await page.getByTestId('submit-profile-info').click();
+
+        await expect(
+            page.locator('[data-sonner-toast]', {
+                hasText: 'Profile updated successfully!',
+            }),
+        ).toBeVisible();
+        await expect(page.getByTestId('confirm-identity-dialog')).toBeHidden();
     });
 
     test('the profile route redirects into the settings fragment', async ({
