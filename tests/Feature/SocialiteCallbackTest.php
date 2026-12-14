@@ -3,11 +3,14 @@
 namespace Modules\Auth\Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Facades\Socialite;
@@ -17,6 +20,7 @@ use Laravel\Socialite\Two\User as SocialiteUser;
 use Mockery\MockInterface;
 use Modules\Auth\Models\SocialAccount;
 use Modules\Auth\Notifications\LoginNotification;
+use Modules\Auth\Notifications\WelcomeNotification;
 use Modules\Auth\Settings\AuthSettings;
 use Saucebase\Core\Facades\Home;
 use Tests\TestCase;
@@ -358,5 +362,42 @@ class SocialiteCallbackTest extends TestCase
         $this->actingAs($user)->delete(route('auth.socialite.disconnect', ['provider' => 'github']));
 
         $this->assertDatabaseHas('social_accounts', ['user_id' => $user->id, 'provider' => 'github']);
+    }
+
+    /**
+     * The sign-up runs in a transaction. Queued before it commits, a worker on a queue
+     * without `after_commit` could run before the user row exists and lose the mail.
+     */
+    public function test_a_social_sign_up_queues_the_welcome_email_only_after_it_commits(): void
+    {
+        $this->enableGithub();
+        $this->mockSocialiteDriver($this->makeSocialiteUser());
+        $baseLevel = DB::transactionLevel();
+        $sentAtLevels = [];
+        Event::listen(NotificationSending::class, function (NotificationSending $event) use (&$sentAtLevels) {
+            if ($event->notification instanceof WelcomeNotification) {
+                $sentAtLevels[] = DB::transactionLevel();
+            }
+        });
+
+        $this->get(route('auth.socialite.callback', ['provider' => 'github']));
+
+        $this->assertSame([$baseLevel], $sentAtLevels);
+    }
+
+    public function test_a_rolled_back_social_sign_up_queues_no_welcome_email(): void
+    {
+        $this->enableGithub();
+        $this->mockSocialiteDriver($this->makeSocialiteUser());
+        $sent = false;
+        Event::listen(NotificationSending::class, function (NotificationSending $event) use (&$sent) {
+            $sent = $sent || $event->notification instanceof WelcomeNotification;
+        });
+        Event::listen(Registered::class, fn () => throw new \RuntimeException('Sign-up failed'));
+
+        $this->get(route('auth.socialite.callback', ['provider' => 'github']));
+
+        $this->assertDatabaseMissing('users', ['email' => 'socialuser@example.com']);
+        $this->assertFalse($sent);
     }
 }
