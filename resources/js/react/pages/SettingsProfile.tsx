@@ -47,6 +47,12 @@ export default function SettingsProfile({
     }, [password_confirmed_until]);
 
     const beforeProfileSave = (visit: PendingVisit) => {
+        // Only the save. Its redirect to `#settings/profile` comes back as a GET that
+        // replays these callbacks with no data; stopping that loses the flashed toast.
+        if (visit.method !== 'patch') {
+            return true;
+        }
+
         const email =
             visit.data instanceof FormData
                 ? visit.data.get('email')
