@@ -65,11 +65,7 @@ export default function ImpersonationAlert() {
     if (!impersonation) return null;
 
     return (
-        <div
-            ref={alertRef}
-            className="fixed right-3 bottom-3 z-50"
-            data-testid="impersonation-alert"
-        >
+        <div ref={alertRef} data-testid="impersonation-alert">
             {!isExpanded ? (
                 <button
                     onClick={() => setIsExpanded(true)}
@@ -79,9 +75,9 @@ export default function ImpersonationAlert() {
                     })}
                     aria-label={t('Show impersonation details')}
                     aria-expanded={false}
-                    className="animate-in fade-in zoom-in-95 relative cursor-pointer rounded-xl shadow-lg ring-2 ring-orange-500 transition-all duration-300 hover:shadow-xl hover:ring-orange-600"
+                    className="animate-in fade-in zoom-in-95 relative flex cursor-pointer rounded-xl shadow-lg ring-2 ring-orange-500 transition-all duration-300 hover:shadow-xl hover:ring-orange-600"
                 >
-                    <Avatar className="size-10 bg-gray-100">
+                    <Avatar className="size-10 rounded-xl bg-gray-100">
                         <AvatarImage
                             src={impersonation.user.avatar}
                             alt={impersonation.user.name}
