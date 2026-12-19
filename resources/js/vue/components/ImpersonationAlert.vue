@@ -65,12 +65,7 @@ onKeyStroke('Escape', () => {
 </script>
 
 <template>
-    <div
-        v-if="impersonation"
-        ref="alertRef"
-        class="fixed right-3 bottom-3 z-50"
-        data-testid="impersonation-alert"
-    >
+    <div v-if="impersonation" ref="alertRef" data-testid="impersonation-alert">
         <!-- Collapsed state: Avatar only with orange border -->
         <button
             v-if="!isExpanded"
@@ -79,11 +74,11 @@ onKeyStroke('Escape', () => {
             :title="
                 $t('Impersonating :name', { name: impersonation.user.name })
             "
-            class="animate-in fade-in zoom-in-95 relative cursor-pointer rounded-xl shadow-lg ring-2 ring-orange-500 transition-all duration-300 hover:shadow-xl hover:ring-orange-600"
+            class="animate-in fade-in zoom-in-95 relative flex cursor-pointer rounded-xl shadow-lg ring-2 ring-orange-500 transition-all duration-300 hover:shadow-xl hover:ring-orange-600"
             :aria-label="$t('Show impersonation details')"
             :aria-expanded="false"
         >
-            <Avatar class="size-10 bg-gray-100">
+            <Avatar class="size-10 rounded-xl bg-gray-100">
                 <AvatarImage
                     :src="impersonation.user.avatar"
                     :alt="impersonation.user.name"
