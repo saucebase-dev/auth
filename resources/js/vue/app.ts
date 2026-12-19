@@ -16,7 +16,8 @@ export function setup() {
     registerIcon('profile', IconUserCircle);
     registerIcon('security', IconShieldCheck);
     registerAuthActions();
-    registerGlobalComponent('app::page.before', ImpersonationAlert);
+    // Core's corner slot: it stacks with what other modules float there.
+    registerGlobalComponent('app::corner.bottom-right', ImpersonationAlert);
 }
 
 /**
