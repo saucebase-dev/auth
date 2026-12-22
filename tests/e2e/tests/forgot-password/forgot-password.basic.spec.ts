@@ -1,6 +1,7 @@
 import { expect, test } from '@e2e/fixtures';
 import { faker } from '@faker-js/faker';
 import { ForgotPasswordPage } from '../../pages/ForgotPasswordPage';
+import { LoginPage } from '../../pages/LoginPage';
 
 test.describe.parallel('Forgot Password Basics', () => {
     let forgotPasswordPage: ForgotPasswordPage;
@@ -37,5 +38,25 @@ test.describe.parallel('Forgot Password Basics', () => {
         await forgotPasswordPage.emailInput.press('Enter');
 
         await expectSuccessfulPasswordReset();
+    });
+
+    test('opened after a failed sign-in, starts without its error and confirms once sent', async ({
+        page,
+    }) => {
+        const loginPage = new LoginPage(page);
+        await loginPage.goto();
+        await loginPage.login(faker.internet.exampleEmail(), 'wrong-password');
+        await loginPage.expectEmailError();
+
+        await loginPage.forgotPasswordLink.click();
+
+        await forgotPasswordPage.expectToBeVisible();
+        await expect(page.getByTestId('email-error')).toHaveCount(0);
+        await expect(page.getByTestId('alert')).toHaveCount(0);
+
+        await forgotPasswordPage.resetPassword(faker.internet.exampleEmail());
+
+        await expect(page.getByTestId('alert')).toBeVisible();
+        await expect(page.getByTestId('email-error')).toHaveCount(0);
     });
 });
