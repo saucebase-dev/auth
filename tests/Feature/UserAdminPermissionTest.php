@@ -21,10 +21,10 @@ use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
- * Users are their own permission, and a staff member who manages users can never reach
- * an administrator: not their account, not their role, not by impersonating them. The
- * last line is that an administrator cannot remove their own role or account, so one
- * always remains.
+ * Users are their own permission, and a staff member who manages users manages customers
+ * only: never an administrator or other staff, not their account, not their role, not by
+ * impersonating them. The last line is that an administrator cannot remove their own role
+ * or account, so one always remains.
  */
 class UserAdminPermissionTest extends TestCase
 {
@@ -194,6 +194,59 @@ class UserAdminPermissionTest extends TestCase
         $this->assertTrue(Gate::forUser($this->admin())->allows('impersonate', $admin));
     }
 
+    public function test_a_user_manager_cannot_open_or_act_on_other_staff(): void
+    {
+        $support = $this->staff('manage users', 'impersonate users');
+        $this->actingAs($support);
+
+        foreach ([$this->staff('manage settings'), $this->staffByRole()] as $colleague) {
+            $this->get(UserResource::getUrl('edit', ['record' => $colleague]))->assertForbidden();
+            $this->post(route('auth.impersonate.reimpersonate', ['userId' => $colleague->getKey()]))->assertForbidden();
+
+            Livewire::test(ListUsers::class)
+                ->assertActionHidden(TestAction::make('edit')->table($colleague))
+                ->assertActionHidden(TestAction::make('impersonate')->table($colleague))
+                ->selectTableRecords([$colleague->getKey()])
+                ->callAction(TestAction::make(DeleteBulkAction::class)->table()->bulk());
+
+            $this->assertModelExists($colleague);
+            $this->assertFalse(Gate::allows('delete', $colleague));
+        }
+
+        $customer = $this->user();
+
+        Livewire::test(ListUsers::class)
+            ->assertActionVisible(TestAction::make('edit')->table($customer))
+            ->assertActionVisible(TestAction::make('impersonate')->table($customer));
+
+        $this->assertTrue(Gate::allows('delete', $customer));
+    }
+
+    public function test_a_user_manager_still_edits_their_own_account(): void
+    {
+        $support = $this->staff('manage users');
+        $this->actingAs($support);
+
+        Livewire::test(EditUser::class, ['record' => $support->getKey()])
+            ->assertFormFieldDoesNotExist('roles')
+            ->assertActionHidden(DeleteAction::class)
+            ->fillForm(['name' => 'Renamed'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('Renamed', $support->refresh()->name);
+    }
+
+    public function test_an_admin_still_manages_staff(): void
+    {
+        $support = $this->staff('manage users');
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditUser::class, ['record' => $support->getKey()])
+            ->assertActionVisible(DeleteAction::class)
+            ->assertActionVisible('impersonate');
+    }
+
     public function test_reimpersonating_follows_the_same_rule(): void
     {
         $this->actingAs($this->staff('impersonate users'))
@@ -205,6 +258,14 @@ class UserAdminPermissionTest extends TestCase
     {
         return User::factory()->create(['email_verified_at' => now()])
             ->givePermissionTo(['access admin panel', ...$permissions]);
+    }
+
+    /** Staff whose panel access comes from a role, as the seeded `support` role does. */
+    private function staffByRole(): User
+    {
+        $role = Role::findOrCreate('billing admin')->givePermissionTo('access admin panel');
+
+        return User::factory()->create(['email_verified_at' => now()])->assignRole($role);
     }
 
     private function admin(): User
