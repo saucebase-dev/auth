@@ -19,7 +19,37 @@ async function uploadAvatar(page: Page) {
     });
 }
 
+// axe (WCAG 2 A/AA) on the avatar and its controls only: the page's colours are the theme's.
+// axe-core comes with Storybook's a11y addon, which every stack installs.
+async function avatarAxeViolations(page: Page) {
+    await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
+
+    return page.evaluate(async () => {
+        const avatar = document.getElementById('avatar-upload')!.parentElement!;
+        const { violations } = await (window as any).axe.run(avatar, {
+            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] },
+        });
+
+        return violations.map((v: { id: string }) => v.id);
+    });
+}
+
 test.describe('Profile Avatar', () => {
+    test('upload control is named, reachable by keyboard and passes axe', async ({
+        page,
+        loginAs,
+        credentials,
+    }) => {
+        await loginAs(credentials.user);
+        await openProfileSettings(page);
+
+        const upload = page.getByLabel('Upload Avatar');
+        await upload.focus();
+        await expect(upload).toBeFocused();
+
+        expect(await avatarAxeViolations(page)).toEqual([]);
+    });
+
     test('redirects unauthenticated user to login', async ({ page }) => {
         await page.goto('/settings/profile');
 

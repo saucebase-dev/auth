@@ -37,6 +37,7 @@ class ForgotPasswordController extends Controller
             $request->only('email')
         );
 
-        return back()->with('status', trans('auth::passwords.sent'));
+        // Not `back()`: in the modal that is the page behind it, where the status is never shown.
+        return redirect()->route('password.request')->with('status', trans('auth::passwords.sent'));
     }
 }

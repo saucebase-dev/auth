@@ -182,27 +182,33 @@ const removeAvatar = async () => {
                         <Loader2 class="size-7 animate-spin text-white" />
                     </div>
 
-                    <input
-                        id="avatar-upload"
-                        type="file"
-                        name="avatar"
-                        accept="image/jpeg,image/png,image/jpg,image/gif,image/webp"
-                        class="hidden"
-                        @change="handleAvatarChange"
-                    />
-
-                    <label
+                    <!-- The input stays focusable (sr-only, not hidden): its label is only a pointer target. -->
+                    <template
                         v-if="
                             !hasUploadedAvatar &&
                             !isUpdatingAvatar &&
                             !isRemovingAvatar
                         "
-                        for="avatar-upload"
-                        :aria-label="$t('Upload Avatar')"
-                        class="bg-primary text-primary-foreground absolute right-0 bottom-0 flex size-9 cursor-pointer items-center justify-center rounded-full shadow-md transition-transform hover:scale-110"
                     >
-                        <Camera class="size-4" />
-                    </label>
+                        <input
+                            id="avatar-upload"
+                            type="file"
+                            name="avatar"
+                            accept="image/jpeg,image/png,image/jpg,image/gif,image/webp"
+                            class="peer sr-only"
+                            @change="handleAvatarChange"
+                        />
+
+                        <label
+                            for="avatar-upload"
+                            class="bg-primary text-primary-foreground peer-focus-visible:ring-ring/50 absolute right-0 bottom-0 flex size-9 cursor-pointer items-center justify-center rounded-full shadow-md transition-transform peer-focus-visible:ring-3 hover:scale-110"
+                        >
+                            <span class="sr-only">{{
+                                $t('Upload Avatar')
+                            }}</span>
+                            <Camera class="size-4" aria-hidden="true" />
+                        </label>
+                    </template>
 
                     <button
                         v-if="

@@ -112,6 +112,46 @@ class AuthModalTest extends TestCase
             );
     }
 
+    /**
+     * In the modal, `back()` is the page behind it, so the confirmation has to be sent
+     * to the form's own URL or the modal closes without showing it.
+     */
+    public function test_a_reset_request_sent_from_the_modal_comes_back_as_the_modal_with_its_status(): void
+    {
+        $this->enableModal();
+
+        $this->from(route('password.request'))
+            ->withHeader(Modal::HEADER_BASE_URL, url('/'))
+            ->followingRedirects()
+            ->post(route('password.email'), ['email' => 'nobody@example.com'])
+            ->assertInertia(
+                fn (AssertableInertia $page): AssertableInertia => $page
+                    ->where('_inertiaui_modal.component', 'Auth::ForgotPassword')
+                    ->where('_inertiaui_modal.props.modal', true)
+                    ->where('_inertiaui_modal.props.status', trans('auth::passwords.sent'))
+                    ->etc(),
+            );
+    }
+
+    public function test_a_magic_link_request_sent_from_the_modal_comes_back_as_the_modal_with_its_status(): void
+    {
+        $this->enableModal();
+        $settings = app(AuthSettings::class);
+        $settings->magic_link_enabled = true;
+        $settings->save();
+
+        $this->from(route('magic-link.create'))
+            ->withHeader(Modal::HEADER_BASE_URL, url('/'))
+            ->followingRedirects()
+            ->post(route('magic-link.store'), ['email' => 'nobody@example.com'])
+            ->assertInertia(
+                fn (AssertableInertia $page): AssertableInertia => $page
+                    ->where('_inertiaui_modal.component', 'Auth::MagicLink')
+                    ->where('_inertiaui_modal.props.status', __('auth::auth.magic-link-sent'))
+                    ->etc(),
+            );
+    }
+
     public function test_login_ignores_the_modal_header_when_the_setting_is_off(): void
     {
         $this->enableModal(false);

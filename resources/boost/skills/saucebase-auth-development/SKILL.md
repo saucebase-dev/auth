@@ -156,8 +156,8 @@ Adding or removing a passkey, and changing the email, need fresh proof: Laravel'
 
 `manage users` opens the Users page (`UserResource::canAccess()`); `impersonate users` is separate. Both come from `Database\Seeders\DatabaseSeeder`, granted to nobody. `AuthenticationSettings` is a site-wide settings page (`manage settings`, from core's `SettingsPage`).
 
-Staff with `manage users` can never reach an admin, and one admin always remains:
-- `UserPolicy` refuses `update`, `delete` and `impersonate` on an admin. `admin` passes every check through `Gate::before`, so it binds only non-admins.
+Staff with `manage users` manage customers only, never other staff or an admin, and one admin always remains:
+- `UserPolicy` refuses `update`, `delete` and `impersonate` on anyone with `access admin panel`, by role or direct permission. Staff may still `update` themselves. `admin` passes every check through `Gate::before`, so it binds only non-admins.
 - The Role field is visible only to admins, and disabled on their own record. A hidden or disabled field is not saved, so a forged value is ignored. A user created by someone who cannot assign roles gets `user` (`CreateUser::afterCreate()`).
 - Nobody deletes their own account here (`UserResource::canDelete()`), which the delete button and each row of the bulk delete both ask.
 - Every way to impersonate asks `can('impersonate', $target)`: the Filament action (`Impersonate::configureUsing()` in the provider), `ReimpersonateController`, and tenancy's handoff.
@@ -214,7 +214,9 @@ validation is redirected back to the modal's own URL, and the browser follows th
 the base-URL header but not the modal header; without it the modal came back as the full
 page. The client sends that header only while a modal is open. Login errors are
 validation errors on `email` for the same reason: a flashed `error` lands on the page
-behind the modal, where nothing shows it.
+behind the modal, where nothing shows it. `back()` from a modal form goes to that page too,
+so the reset-link and magic-link requests redirect to their own form (`password.request`,
+`magic-link.create`) to show their `status`.
 
 `AuthLink` swaps sibling screens by closing the modal and opening the next one only after
 the close has navigated back to the page behind. Opened sooner, the sibling records the

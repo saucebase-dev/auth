@@ -116,6 +116,36 @@ test.describe('Auth modal', () => {
         await expect(page.getByTestId('header-sign-in')).toBeVisible();
     });
 
+    test('forgot password opened after a failed sign-in starts without its error, and confirms once sent', async ({
+        page,
+    }) => {
+        await page.goto('/');
+        await page.getByTestId('header-sign-in').click();
+        const login = page.getByTestId('login-modal');
+        await expect(login).toBeVisible({ timeout: MODAL_OPEN_TIMEOUT });
+        await login.getByTestId('email').fill('nobody@example.com');
+        await login.getByTestId('password').fill('wrong-password');
+        await login.getByTestId('login-button').click();
+        await expect(login.getByTestId('email-error')).toBeVisible({
+            timeout: MODAL_OPEN_TIMEOUT,
+        });
+
+        await login.getByTestId('forgot-password-link').click();
+
+        const modal = page.getByTestId('forgot-password-modal');
+        await expect(modal).toBeVisible({ timeout: MODAL_OPEN_TIMEOUT });
+        await expect(modal.getByTestId('email-error')).toHaveCount(0);
+        await expect(modal.getByRole('alert')).toHaveCount(0);
+
+        await modal.getByTestId('email').fill('nobody@example.com');
+        await modal.getByTestId('reset-button').click();
+
+        await expect(modal.getByRole('alert')).toBeVisible({
+            timeout: MODAL_OPEN_TIMEOUT,
+        });
+        await expect(modal.getByTestId('email-error')).toHaveCount(0);
+    });
+
     test('a double click on a sibling link opens it once', async ({ page }) => {
         await page.goto('/');
         await page.getByTestId('header-sign-in').click();

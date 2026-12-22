@@ -172,23 +172,30 @@ export default function SettingsProfile({
                             </div>
                         )}
 
-                        <input
-                            id="avatar-upload"
-                            type="file"
-                            name="avatar"
-                            accept="image/jpeg,image/png,image/jpg,image/gif,image/webp"
-                            className="hidden"
-                            onChange={handleAvatarChange}
-                        />
-
+                        {/* The input stays focusable (sr-only, not hidden): its label is only a pointer target. */}
                         {!hasUploadedAvatar && !avatarBusy && (
-                            <label
-                                htmlFor="avatar-upload"
-                                aria-label={t('Upload Avatar')}
-                                className="bg-primary text-primary-foreground absolute right-0 bottom-0 flex size-9 cursor-pointer items-center justify-center rounded-full shadow-md transition-transform hover:scale-110"
-                            >
-                                <Camera className="size-4" />
-                            </label>
+                            <>
+                                <input
+                                    id="avatar-upload"
+                                    type="file"
+                                    name="avatar"
+                                    accept="image/jpeg,image/png,image/jpg,image/gif,image/webp"
+                                    className="peer sr-only"
+                                    onChange={handleAvatarChange}
+                                />
+                                <label
+                                    htmlFor="avatar-upload"
+                                    className="bg-primary text-primary-foreground peer-focus-visible:ring-ring/50 absolute right-0 bottom-0 flex size-9 cursor-pointer items-center justify-center rounded-full shadow-md transition-transform peer-focus-visible:ring-3 hover:scale-110"
+                                >
+                                    <span className="sr-only">
+                                        {t('Upload Avatar')}
+                                    </span>
+                                    <Camera
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                </label>
+                            </>
                         )}
 
                         {hasUploadedAvatar && !avatarBusy && (

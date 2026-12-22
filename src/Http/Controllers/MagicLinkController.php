@@ -75,7 +75,8 @@ class MagicLinkController extends Controller implements HasMiddleware
             ));
         }
 
-        return back()->with('status', __('auth::auth.magic-link-sent'));
+        // Not `back()`: in the modal that is the page behind it, where the status is never shown.
+        return redirect()->route('magic-link.create')->with('status', __('auth::auth.magic-link-sent'));
     }
 
     /**
