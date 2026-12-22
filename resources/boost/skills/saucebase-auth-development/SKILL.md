@@ -215,7 +215,8 @@ the base-URL header but not the modal header; without it the modal came back as 
 page. The client sends that header only while a modal is open. Login errors are
 validation errors on `email` for the same reason: a flashed `error` lands on the page
 behind the modal, where nothing shows it. `back()` from a modal form goes to that page too,
-so the reset-link request redirects to `password.request` to show its `status`.
+so the reset-link and magic-link requests redirect to their own form (`password.request`,
+`magic-link.create`) to show their `status`.
 
 `AuthLink` swaps sibling screens by closing the modal and opening the next one only after
 the close has navigated back to the page behind. Opened sooner, the sibling records the

@@ -133,6 +133,25 @@ class AuthModalTest extends TestCase
             );
     }
 
+    public function test_a_magic_link_request_sent_from_the_modal_comes_back_as_the_modal_with_its_status(): void
+    {
+        $this->enableModal();
+        $settings = app(AuthSettings::class);
+        $settings->magic_link_enabled = true;
+        $settings->save();
+
+        $this->from(route('magic-link.create'))
+            ->withHeader(Modal::HEADER_BASE_URL, url('/'))
+            ->followingRedirects()
+            ->post(route('magic-link.store'), ['email' => 'nobody@example.com'])
+            ->assertInertia(
+                fn (AssertableInertia $page): AssertableInertia => $page
+                    ->where('_inertiaui_modal.component', 'Auth::MagicLink')
+                    ->where('_inertiaui_modal.props.status', __('auth::auth.magic-link-sent'))
+                    ->etc(),
+            );
+    }
+
     public function test_login_ignores_the_modal_header_when_the_setting_is_off(): void
     {
         $this->enableModal(false);
